@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DB_PATH: /app/data/krikbuzz.db
+      PORT: "8000"
+    expose:
+      - "8000"
+    volumes:
+      - cricket-data:/app/data
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: "${DOMAIN:?Set DOMAIN in .env first}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    depends_on:
+      - app
+volumes:
+  cricket-data:
+  caddy-data:
+  caddy-config:
